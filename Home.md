@@ -26,6 +26,12 @@ All detection is based on **visible DOM labels, attributes, and page structure**
 | [YouTube](YouTube) | Subscription list matching, channel handle comparison |
 | [Amazon](Amazon) | `[data-component-type="s-search-result"]`, urgency/pricing dark patterns |
 
+## How Platforms Compare
+
+Not all platforms are equally transparent. Reddit labels its own ads and recommendations with explicit DOM attributes — detection is trivial. Facebook, on the other hand, randomizes class names, hides sponsorship data inside serialized JSON, and requires network interception to catch dynamically loaded ads. See the full breakdown:
+
+- **[Platform Comparison](Platform-Comparison)** — Detection difficulty across all 7 platforms, from trivial (Reddit) to aggressive obfuscation (Facebook)
+
 ## Reference
 
 - [Classification System](Classification-System) — How items are classified and scored
