@@ -11,8 +11,8 @@ We built [AttentionGuard](https://github.com/agentkites/attentionguard-extension
 | **None** | Reddit | `recommendation-source` attribute on every post | Read one HTML attribute |
 | **Minimal** | Amazon | `.puis-sponsored-label-text` CSS class | Query a selector |
 | **Minimal** | LinkedIn | "Promoted" as plain text | String match |
-| **Moderate** | Twitter/X | "Ad" buried as text on line 3 of a tweet | Line-by-line text scanning |
-| **Moderate** | Instagram | "Sponsored" split across nested spans | Leaf element traversal |
+| **Moderate** | Twitter/X | "Ad" buried as a text node in the tweet | Line-by-line text scanning |
+| **Moderate** | Instagram | "Sponsored" as text + "Ad" in leaf spans | `innerText` regex + leaf element scan |
 | **Complex** | YouTube | No "recommended" label exists | Build user's subscription list, compare every video |
 | **Aggressive** | Facebook | Randomized DOM, no text labels, data in serialized JSON | Override `window.fetch`, parse `<script>` tags |
 
@@ -32,10 +32,11 @@ Reddit is the most transparent platform we've analyzed. Every post is a `<shredd
 
 That attribute value — `two_hop_time_on_subreddits_6hr` — means Reddit tracked how long you spent on related subreddits over the last 6 hours and used that to target you. They're not hiding it. It's right there in the DOM.
 
-Other values we've seen:
+Some of the values we've seen (there are more — see [Reddit](Reddit) for the full list):
 
 | Attribute Value | What Reddit is saying |
 |---|---|
+| `two_hop_time_on_subreddits_6hr` | "We tracked how long you spent on related subreddits" |
 | `user_to_post` | "We personalized this based on your activity" |
 | `good_visits_on_subreddit` | "You visit this subreddit a lot" |
 | `geo_popular` | "This is popular in your area" |
@@ -97,7 +98,7 @@ The catch: LinkedIn changes their **feed item selector** frequently. We've been 
 
 ## Twitter/X: The Ad Label is Hiding in Plain Sight
 
-Twitter doesn't mark ads with a CSS class or data attribute. The word "Ad" appears as a standalone text node buried in the tweet's `innerText`, usually on line 3 or 4:
+Twitter doesn't mark ads with a CSS class or data attribute. The word "Ad" appears as a standalone text node buried in the tweet's `innerText`, typically on line 2 or 3 (after the display name and handle):
 
 ```
 Display Name
@@ -118,8 +119,9 @@ function isAdTweet(el) {
   }
   // Fallback: check leaf spans
   const spans = el.querySelectorAll('span');
-  for (const span of spans) {
-    if ((span.textContent.trim() === 'Ad') && span.childElementCount === 0) {
+  for (let i = 0; i < spans.length; i++) {
+    const t = spans[i].textContent.trim();
+    if ((t === 'Ad' || t === 'Promoted') && spans[i].childElementCount === 0) {
       return true;
     }
   }
@@ -133,26 +135,28 @@ function isAdTweet(el) {
 
 ## Instagram: Sponsored Labels That Fight Detection
 
-Instagram (Meta) splits "Sponsored" across multiple nested `<span>` elements, likely to break naive text detection:
+Instagram (Meta) doesn't give you a single clean "Sponsored" element to query. The label is rendered through nested spans, but `el.innerText` collapses them into readable text — so a word-boundary regex works:
 
-```html
-<!-- Instagram doesn't just put "Sponsored" as text -->
-<span>
-  <span>S</span><span>p</span><span>o</span><span>n</span>...
-</span>
+```javascript
+if (/\bSponsored\b/i.test(el.innerText)) return true;
 ```
 
-We use two methods — a word-boundary regex on `innerText` (which reassembles the text) and a leaf-element scan checking every child `span` and `div` for exact text `'Ad'`.
+As a second method, we scan every leaf `span` and `div` for the exact text `'Ad'` (a separate, shorter label Instagram also uses):
+
+```javascript
+var candidates = el.querySelectorAll('span, div');
+for (var i = 0; i < candidates.length; i++) {
+  var t = candidates[i].textContent.trim();
+  if (t === 'Ad' && candidates[i].childElementCount === 0) return true;
+}
+```
 
 The other signal is indirect: if a post has a "Follow" button, you don't follow this account, which means the algorithm inserted it:
 
 ```javascript
 // No "Suggested" label exists — detect it by the Follow button
-buttons.forEach(btn => {
-  if (/^Follow$/i.test(btn.textContent.trim())) {
-    // You don't follow this account → algorithm put this here
-    hasFollowButton = true;
-  }
+el.querySelectorAll('button, [role="button"]').forEach(btn => {
+  if (/^Follow$/i.test(btn.textContent.trim())) hasFollowButton = true;
 });
 ```
 
@@ -175,9 +179,10 @@ So we build it. The extension scrapes your subscriptions from 6 different source
 
 1. Local storage cache from previous sessions
 2. The sidebar hamburger menu (expanded programmatically)
-3. `ytd-guide-renderer` and `ytd-guide-section-renderer` elements
-4. Inline `ytInitialGuideData` in `<script>` tags
-5. The `/feed/subscriptions` page (if visited)
+3. `ytd-guide-renderer` links after sidebar expansion
+4. Guide section elements (`ytd-guide-section-renderer`, `ytd-guide-entry-renderer`, etc.)
+5. Inline `ytInitialGuideData` in `<script>` tags
+6. The `/feed/subscriptions` page (if visited)
 
 Then for every video, we extract the channel handle and check: are you subscribed?
 
@@ -233,11 +238,14 @@ const originalFetch = window.fetch;
 window.fetch = function(url, options) {
   return originalFetch.apply(this, arguments).then(response => {
     const clone = response.clone();
+    const urlStr = typeof url === 'string' ? url : (url.url || '');
+
     if (urlStr.includes('graphql') || urlStr.includes('/api/')) {
       clone.text().then(text => {
-        window.postMessage({ type: 'AG_NETWORK_DATA', text: text }, '*');
-      });
+        window.postMessage({ type: 'AG_NETWORK_DATA', source: 'fetch', text: text }, '*');
+      }).catch(() => {});
     }
+
     return response;
   });
 };
@@ -249,11 +257,11 @@ On top of all this, we detect dark patterns by counting manipulation signals in 
 
 | What we count | Why it matters |
 |---|---|
-| `unseen_count`, `badge_count`, `unread_count` | Variable reward mechanics (slot machine psychology) |
+| `new_feed_items`, `has_new`, `unseen_count`, `badge_count`, `unread_count` | Variable reward mechanics (slot machine psychology) |
 | `has_next_page`, `hasNextPage` | Infinite scroll — no natural stopping point |
 | `autoplay`, `auto_play` | Videos play without consent |
-| `is_live`, `LiveNow`, `trending` | FOMO / urgency |
-| `mutual_friends`, `reaction_count` | Social proof pressure |
+| `is_live`, `live_status`, `LiveNow`, `trending`, `expires`, `expiration` | FOMO / urgency |
+| `seen_by`, `mutual_friends`, `reaction_count`, `total_count` | Social proof pressure |
 
 **Detection:** Parse inline JSON, intercept network requests, override browser APIs, regex through script content. Facebook is the only platform where we had to leave the extension sandbox.
 
@@ -261,7 +269,7 @@ On top of all this, we detect dark patterns by counting manipulation signals in 
 
 ## What This Tells Us
 
-The platforms that make the most money from advertising put the most effort into hiding it. Reddit — which relies more on community engagement — labels everything. Facebook — which generated [$135B in ad revenue in 2024](https://investor.fb.com/) — makes you reverse engineer their JavaScript bundles.
+The platforms that make the most money from advertising put the most effort into hiding it. Reddit — which relies more on community engagement — labels everything. Facebook — whose parent Meta is the [second-largest digital ad platform in the world](https://investor.fb.com/) — makes you reverse engineer their JavaScript bundles.
 
 This isn't a coincidence. The harder it is to detect manipulation, the harder it is to build tools that make users aware of it. That's the point.
 
