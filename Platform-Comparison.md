@@ -4,6 +4,20 @@ Reddit tells you exactly why every post is in your feed. Facebook makes you inte
 
 We built [AttentionGuard](https://github.com/agentkites/attentionguard-extension) to detect manipulation across 7 major platforms. This page documents what we found: **the more a platform profits from advertising, the harder they make it to detect.**
 
+## What AttentionGuard Actually Detects
+
+AttentionGuard is not an ad blocker. Ads are one signal — here's what each platform script really does:
+
+| Category | Examples | Scripts doing this |
+|---|---|---|
+| Ad detection | Sponsored, Promoted labels | All 7 |
+| Algorithmic feed manipulation | "Suggested for you", For You tab, recommendation-source tracking | Reddit, Twitter, LinkedIn, YouTube, Instagram |
+| Social pressure signals | "X likes this", "reposted", "and 47 others" | Twitter, LinkedIn, Facebook |
+| FOMO/Urgency | "Only 3 left", "deal ends", live status, expiration | Amazon, Facebook |
+| Behavioral tracking signals | GEO_TARGETING, PERSONALIZED, BEHAVIORAL_TRACKING | Reddit |
+| Variable rewards | new_feed_items, unseen_count, badge_count | Facebook |
+| Price manipulation | Strikethrough anchoring, coupon prompts | Amazon |
+
 ## The Spectrum
 
 | Obfuscation | Platform | How they mark ads | What it takes to detect |
