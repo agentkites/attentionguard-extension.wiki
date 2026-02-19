@@ -14,8 +14,8 @@ AttentionGuard is not an ad blocker. Ads are one signal — here's what each pla
 | Algorithmic feed manipulation | "Suggested for you", For You tab, recommendation-source tracking | Reddit, Twitter, LinkedIn, YouTube, Instagram |
 | Social pressure signals | "X likes this", "reposted", "and 47 others" | Twitter, LinkedIn, Facebook |
 | FOMO/Urgency | "Only 3 left", "deal ends", live status, expiration | Amazon, Facebook |
-| Behavioral tracking signals | GEO_TARGETING, PERSONALIZED, BEHAVIORAL_TRACKING | Reddit |
-| Variable rewards | new_feed_items, unseen_count, badge_count | Facebook |
+| Behavioral tracking signals | `GEO_TARGETING`, `PERSONALIZED`, `BEHAVIORAL_TRACKING` | Reddit |
+| Variable rewards | `new_feed_items`, `unseen_count`, `badge_count` | Facebook |
 | Price manipulation | Strikethrough anchoring, coupon prompts | Amazon |
 
 ## The Spectrum
