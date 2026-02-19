@@ -1,10 +1,8 @@
 **[Home](Home)**
 
-**Architecture**
-- [Classification System](Classification-System)
-- [Platform Comparison](Platform-Comparison)
+<details open>
+<summary><strong>Platforms</strong></summary>
 
-**Platforms**
 - [Reddit](Reddit)
 - [Twitter / X](Twitter-X)
 - [YouTube](YouTube)
@@ -13,5 +11,19 @@
 - [LinkedIn](LinkedIn)
 - [Amazon](Amazon)
 
-**Contributing**
+</details>
+
+<details open>
+<summary><strong>Architecture</strong></summary>
+
+- [Classification System](Classification-System)
+- [Platform Comparison](Platform-Comparison)
+
+</details>
+
+<details open>
+<summary><strong>Contributing</strong></summary>
+
 - [Scaling and Contributing](Scaling-and-Contributing)
+
+</details>
