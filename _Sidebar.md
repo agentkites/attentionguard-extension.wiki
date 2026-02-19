@@ -27,3 +27,7 @@
 - [Scaling and Contributing](Scaling-and-Contributing)
 
 </details>
+
+---
+
+**[Sponsor AttentionGuard](Sponsorship)**

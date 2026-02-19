@@ -40,3 +40,7 @@ Platforms constantly change their DOM to break detection. With **[Claude Code](h
 - **[Scaling and Contributing](Scaling-and-Contributing)** — How we handle DOM changes, add new platforms with AI-assisted tooling, and how you can help
 - **[Contributing Guide](https://github.com/agentkites/attentionguard-extension/blob/main/CONTRIBUTING.md)** — PR checklist, code template, step-by-step
 - **[GitHub Repository](https://github.com/agentkites/attentionguard-extension)**
+
+## Sponsorship
+
+We're looking for a sponsor from the agentic AI space to help us build an autonomous agent that keeps AttentionGuard alive — monitoring platforms for DOM changes, generating fixes, and scaling to new sites without human intervention. See **[Sponsor AttentionGuard](Sponsorship)** for details.
