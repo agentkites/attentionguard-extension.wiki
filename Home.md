@@ -32,6 +32,12 @@ Not all platforms are equally transparent. Reddit labels its own ads and recomme
 
 - **[Platform Comparison](Platform-Comparison)** — Detection difficulty across all 7 platforms, from trivial (Reddit) to aggressive obfuscation (Facebook)
 
+## Scaling and AI-Assisted Detection
+
+Platforms constantly change their DOM to break ad blockers and detection tools. Manually chasing selector changes doesn't scale. We're using **Claude AI** and **Chrome MCP** (Model Context Protocol) to fight back — AI can inspect the live DOM, identify what changed, and suggest new stable selectors in minutes instead of hours. This same workflow makes adding entirely new platforms faster for contributors.
+
+- **[Scaling and Contributing](Scaling-and-Contributing)** — How we scale to new platforms, use AI for selector recovery, Chrome MCP workflow, prompt guides, and how to contribute
+
 ## Reference
 
 - [Classification System](Classification-System) — How items are classified and scored
