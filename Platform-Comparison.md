@@ -1,68 +1,268 @@
-# Platform Comparison — Detection Difficulty
+# How 7 Platforms Hide Ads and Manipulation in Their DOM
 
-Each platform takes a different approach to surfacing (or hiding) ads, recommendations, and dark patterns in their DOM. This page compares how transparent each platform is and what techniques AttentionGuard uses to work around obfuscation.
+Reddit tells you exactly why every post is in your feed. Facebook makes you intercept network requests just to find out if something is an ad.
 
-## Summary
+We built [AttentionGuard](https://github.com/agentkites/attentionguard-extension) to detect manipulation across 7 major platforms. This page documents what we found: **the more a platform profits from advertising, the harder they make it to detect.**
 
-| Platform | DOM Transparency | Ad Detection | Algorithmic Detection | Technique |
-|---|---|---|---|---|
-| Reddit | Explicit attributes | Trivial | Trivial | Read attributes |
-| Amazon | Stable CSS classes | Easy | N/A (dark patterns instead) | Selectors + regex |
-| LinkedIn | Plain text | Easy | Easy | Text matching |
-| Twitter/X | Minimal labels | Medium | Easy | Line-by-line text scan |
-| Instagram | Light obfuscation | Medium | Medium | Text + Follow button heuristic |
-| YouTube | Clear ad slots | Easy | Hard | Subscription list comparison |
-| Facebook | Full obfuscation | Hard | Hard | JSON parsing + network interception |
+## The Spectrum
 
-## Easy to Detect
+| Obfuscation | Platform | How they mark ads | What it takes to detect |
+|---|---|---|---|
+| **None** | Reddit | `recommendation-source` attribute on every post | Read one HTML attribute |
+| **Minimal** | Amazon | `.puis-sponsored-label-text` CSS class | Query a selector |
+| **Minimal** | LinkedIn | "Promoted" as plain text | String match |
+| **Moderate** | Twitter/X | "Ad" buried as text on line 3 of a tweet | Line-by-line text scanning |
+| **Moderate** | Instagram | "Sponsored" split across nested spans | Leaf element traversal |
+| **Complex** | YouTube | No "recommended" label exists | Build user's subscription list, compare every video |
+| **Aggressive** | Facebook | Randomized DOM, no text labels, data in serialized JSON | Override `window.fetch`, parse `<script>` tags |
 
-### Reddit
+---
 
-The most transparent platform. Reddit uses semantic custom elements (`shreddit-post`) with an explicit `recommendation-source` attribute that reveals exactly why a post is in your feed. Ads use a separate `shreddit-ad-post` element type. Reddit literally labels its own manipulation in the DOM — detection is just reading attributes and element types.
+## Reddit: They Tell You Everything
 
-### Amazon
+Reddit is the most transparent platform we've analyzed. Every post is a `<shreddit-post>` web component with a `recommendation-source` attribute that reveals *exactly* why it's in your feed:
 
-Straightforward CSS classes. Sponsored labels use `.puis-sponsored-label-text`, price anchoring uses `data-a-strike="true"`, coupons have `.s-coupon-unclipped`. Amazon's DOM is built for automated testing and scraping, so their structure is stable and well-labeled.
+```html
+<!-- Reddit literally labels why this post is in your feed -->
+<shreddit-post
+  recommendation-source="two_hop_time_on_subreddits_6hr"
+  permalink="/r/programming/comments/..."
+  ...>
+```
 
-### LinkedIn
+That attribute value — `two_hop_time_on_subreddits_6hr` — means Reddit tracked how long you spent on related subreddits over the last 6 hours and used that to target you. They're not hiding it. It's right there in the DOM.
 
-Text-based patterns in predictable locations. "Promoted", "Suggested for you", "likes this" all appear as plain readable text in the first 800 characters of each post. The main risk is their DOM selectors changing (which has happened), but once you find posts, classification is simple string matching.
+Other values we've seen:
 
-## Medium Difficulty
+| Attribute Value | What Reddit is saying |
+|---|---|
+| `user_to_post` | "We personalized this based on your activity" |
+| `good_visits_on_subreddit` | "You visit this subreddit a lot" |
+| `geo_popular` | "This is popular in your area" |
+| `home_feed` | "You're subscribed to this" (organic) |
 
-### Twitter/X
+Ads? They don't even try to blend in — they use a completely separate element:
 
-Ads don't have a reliable CSS class or attribute. The word "Ad" appears as a standalone text node buried among other metadata. Detection requires scanning line-by-line through `innerText` and checking the first five lines for an exact `"Ad"` or `"Promoted"` match. Promoted tweets also use `[data-testid="socialContext"]` but it's not always present. Not obfuscated, but not labeled either — you have to know where to look.
+```html
+<!-- Ads are a different element entirely -->
+<shreddit-ad-post ...>
+```
 
-### Instagram
+**Detection:** Read attributes. That's it.
 
-Meta uses the same obfuscation philosophy here as on Facebook, but less aggressively. "Sponsored" appears as text but is sometimes split across multiple span elements to evade simple text matching. The Follow button heuristic (if you see a "Follow" button, you don't follow this account, so the post was algorithmically inserted) is clever but indirect — there's no "this is a suggestion" label anywhere.
+---
 
-### YouTube
+## Amazon: Clean CSS Classes
 
-Ad detection itself is easy — ad slots use `ytd-ad-slot-renderer`, Shorts use `ytd-reel-item-renderer`. What's hard is distinguishing **organic from algorithmic**. YouTube doesn't label "this is recommended" — you have to build the user's subscription list by scraping the sidebar, then compare every video's channel against it. The sidebar loads lazily, truncates at ~500 subscriptions, and the guide structure changes periodically. The detection logic is simple; the data acquisition is complex.
+Amazon uses stable, semantic CSS classes. Sponsored products have a clear label:
 
-## Hard to Detect
+```html
+<span class="puis-sponsored-label-text">Sponsored</span>
+```
 
-### Facebook
+Dark patterns are equally readable — price anchoring uses a data attribute:
 
-By far the hardest platform. Meta deliberately obfuscates everything:
+```html
+<span class="a-text-price" data-a-strike="true">$49.99</span>  <!-- "original" price -->
+<span class="a-price">$29.99</span>                             <!-- "deal" price -->
+```
 
-- **No stable DOM selectors** for feed posts — class names are randomized hashes
-- **No readable text labels** — "Sponsored" isn't in the DOM as scannable text
-- Sponsorship data is buried in **serialized JSON** inside `<script>` tags as a field called `th_dat_spo`
-- New sponsored posts loaded via scroll are only catchable by **intercepting `fetch()` and `XMLHttpRequest`** at the network level
-- Dark patterns (autoplay, infinite scroll, variable rewards) are detected by regex against raw script content, counting field names like `unseen_count` and `has_next_page`
+Urgency tactics ("Only 3 left!") appear as plain text in predictable containers (`#availability`, `#buybox`).
 
-Facebook is the only platform where AttentionGuard injects code into the **main world** (not the extension's isolated world) to override browser networking APIs. Every other platform works with standard DOM queries from the content script.
+**Detection:** CSS selectors + regex. Stable and predictable.
 
-## The Pattern
+---
 
-The more a platform profits from advertising, the harder they make detection. Facebook/Meta actively fights ad blockers and detection tools. Reddit, being more developer-friendly, practically hands you the data.
+## LinkedIn: Plain Text, Unstable Selectors
 
-| Obfuscation Level | Platforms | What They Do |
-|---|---|---|
-| **None** | Reddit | Semantic elements with labeled attributes |
-| **Minimal** | Amazon, LinkedIn | Standard CSS classes and visible text |
-| **Moderate** | Twitter/X, Instagram | Labels exist but are buried or split across elements |
-| **Aggressive** | Facebook | Randomized DOM, data in serialized JSON, requires network interception |
+LinkedIn's manipulation signals are plain readable text — "Promoted", "Suggested for you", "likes this". Simple string matching works:
+
+```
+Promoted              → Ad
+Suggested for you     → Algorithmic
+John likes this       → Social signal
+```
+
+The catch: LinkedIn changes their **feed item selector** frequently. We've been through three already:
+
+```
+[data-id^="urn:li:activity"]        ← Dead
+.occludable-update                  ← Dead
+[data-view-name="feed-full-update"] ← Current (may break again)
+```
+
+**Detection:** Easy classification, fragile selectors. When LinkedIn redesigns, detection breaks until someone finds the new selector.
+
+---
+
+## Twitter/X: The Ad Label is Hiding in Plain Sight
+
+Twitter doesn't mark ads with a CSS class or data attribute. The word "Ad" appears as a standalone text node buried in the tweet's `innerText`, usually on line 3 or 4:
+
+```
+Display Name
+@handle
+Ad                  ← This is the only indicator
+Tweet content...
+```
+
+You can't just search for "Ad" in the full text — it would match any tweet containing the word "ad". You have to split by newlines and check specific line positions:
+
+```javascript
+// From our twitter.js — actual ad detection logic
+function isAdTweet(el) {
+  const lines = el.innerText.split('\n');
+  for (let i = 1; i <= Math.min(4, lines.length - 1); i++) {
+    const line = lines[i].trim();
+    if (line === 'Ad' || line === 'Promoted') return true;
+  }
+  // Fallback: check leaf spans
+  const spans = el.querySelectorAll('span');
+  for (const span of spans) {
+    if ((span.textContent.trim() === 'Ad') && span.childElementCount === 0) {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+**Detection:** Not obfuscated, but not labeled either. You have to know where to look.
+
+---
+
+## Instagram: Sponsored Labels That Fight Detection
+
+Instagram (Meta) splits "Sponsored" across multiple nested `<span>` elements, likely to break naive text detection:
+
+```html
+<!-- Instagram doesn't just put "Sponsored" as text -->
+<span>
+  <span>S</span><span>p</span><span>o</span><span>n</span>...
+</span>
+```
+
+We use two methods — a word-boundary regex on `innerText` (which reassembles the text) and a leaf-element scan checking every child `span` and `div` for exact text `'Ad'`.
+
+The other signal is indirect: if a post has a "Follow" button, you don't follow this account, which means the algorithm inserted it:
+
+```javascript
+// No "Suggested" label exists — detect it by the Follow button
+buttons.forEach(btn => {
+  if (/^Follow$/i.test(btn.textContent.trim())) {
+    // You don't follow this account → algorithm put this here
+    hasFollowButton = true;
+  }
+});
+```
+
+**Detection:** Text matching still works, but Instagram is actively making it harder.
+
+---
+
+## YouTube: The Detection Logic is Simple, the Data Acquisition is Hard
+
+YouTube ad detection is easy — ads live in dedicated elements:
+
+```html
+<ytd-ad-slot-renderer>...</ytd-ad-slot-renderer>
+<ytd-promoted-sparkles-web-renderer>...</ytd-promoted-sparkles-web-renderer>
+```
+
+The hard part: **distinguishing "recommended" from "subscribed."** YouTube doesn't label algorithmic content. A video from a channel you've never heard of looks identical to one from a channel you subscribe to. The only way to tell the difference is to know your subscription list.
+
+So we build it. The extension scrapes your subscriptions from 6 different sources:
+
+1. Local storage cache from previous sessions
+2. The sidebar hamburger menu (expanded programmatically)
+3. `ytd-guide-renderer` and `ytd-guide-section-renderer` elements
+4. Inline `ytInitialGuideData` in `<script>` tags
+5. The `/feed/subscriptions` page (if visited)
+
+Then for every video, we extract the channel handle and check: are you subscribed?
+
+```
+Subscribed → Organic
+Not subscribed → Algorithmic (the algorithm chose this for you)
+```
+
+The sidebar loads lazily, truncates at ~500 subscriptions, and YouTube changes the guide structure periodically. We retry after 3 seconds and rescan if new subscriptions appear.
+
+**Detection:** Simple logic, complex data problem. YouTube isn't obfuscating — they just don't surface the information.
+
+---
+
+## Facebook: Reverse Engineering Meta's Obfuscation
+
+Facebook is on a different level. Here's what you're working with:
+
+**No stable selectors.** Class names are randomized hashes that change on every deploy:
+
+```html
+<!-- Facebook's actual DOM — good luck writing a CSS selector -->
+<div class="x1yztbdb x1n2onr6 xh8yej3 x1ja2u2z">
+  <div class="x78zum5 xdt5ytf x1iyjqo2">
+    <div class="x6s0dn4 x78zum5 xdj266r">
+      ...
+    </div>
+  </div>
+</div>
+```
+
+**No readable labels.** "Sponsored" doesn't appear as scannable text in the DOM. Instead, sponsorship data is buried inside `<script>` tags as serialized JSON:
+
+```javascript
+// Hidden deep inside an inline <script> tag
+"th_dat_spo": {"__typename":"SponsoreDataType","id":"pfbid..."}  // ← This is an ad
+"th_dat_spo": null                                                // ← This is organic
+```
+
+We regex through every `<script>` tag on the page looking for this field:
+
+```javascript
+const sponsoredPattern = /"th_dat_spo":(null|\{[^}]*?\})/g;
+```
+
+**But that only catches ads loaded on initial page load.** When you scroll and Facebook loads new posts via infinite scroll, those come through GraphQL network requests — not in the DOM.
+
+So we inject code into the **main world** (bypassing the extension sandbox) to intercept Facebook's own network calls:
+
+```javascript
+// Override window.fetch to intercept GraphQL responses
+const originalFetch = window.fetch;
+window.fetch = function(url, options) {
+  return originalFetch.apply(this, arguments).then(response => {
+    const clone = response.clone();
+    if (urlStr.includes('graphql') || urlStr.includes('/api/')) {
+      clone.text().then(text => {
+        window.postMessage({ type: 'AG_NETWORK_DATA', text: text }, '*');
+      });
+    }
+    return response;
+  });
+};
+```
+
+We also override `XMLHttpRequest.prototype.open` and `.send` as a fallback. The intercepted response bodies get the same `th_dat_spo` regex treatment.
+
+On top of all this, we detect dark patterns by counting manipulation signals in the script content:
+
+| What we count | Why it matters |
+|---|---|
+| `unseen_count`, `badge_count`, `unread_count` | Variable reward mechanics (slot machine psychology) |
+| `has_next_page`, `hasNextPage` | Infinite scroll — no natural stopping point |
+| `autoplay`, `auto_play` | Videos play without consent |
+| `is_live`, `LiveNow`, `trending` | FOMO / urgency |
+| `mutual_friends`, `reaction_count` | Social proof pressure |
+
+**Detection:** Parse inline JSON, intercept network requests, override browser APIs, regex through script content. Facebook is the only platform where we had to leave the extension sandbox.
+
+---
+
+## What This Tells Us
+
+The platforms that make the most money from advertising put the most effort into hiding it. Reddit — which relies more on community engagement — labels everything. Facebook — which generated [$135B in ad revenue in 2024](https://investor.fb.com/) — makes you reverse engineer their JavaScript bundles.
+
+This isn't a coincidence. The harder it is to detect manipulation, the harder it is to build tools that make users aware of it. That's the point.
+
+AttentionGuard is open source. [See how it works](https://github.com/agentkites/attentionguard-extension), [add a platform](Scaling-and-Contributing), or [install it](https://github.com/agentkites/attentionguard-extension/releases) and check your own feed.
