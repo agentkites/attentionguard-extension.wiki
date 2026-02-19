@@ -14,7 +14,7 @@ This wiki documents exactly how detection works on each platform — every selec
 
 All detection is based on **visible DOM labels, attributes, and page structure** — not internal platform APIs or algorithms.
 
-## Platform Pages
+## Platforms
 
 | Platform | Detection Approach |
 |---|---|
@@ -26,20 +26,17 @@ All detection is based on **visible DOM labels, attributes, and page structure**
 | [YouTube](YouTube) | Subscription list matching, channel handle comparison |
 | [Amazon](Amazon) | `[data-component-type="s-search-result"]`, urgency/pricing dark patterns |
 
-## How Platforms Compare
+Not all platforms are equally transparent. Reddit labels its own ads with explicit DOM attributes — detection is trivial. Facebook randomizes class names and hides sponsorship data inside serialized JSON. See **[Platform Comparison](Platform-Comparison)** for the full difficulty breakdown.
 
-Not all platforms are equally transparent. Reddit labels its own ads and recommendations with explicit DOM attributes — detection is trivial. Facebook, on the other hand, randomizes class names, hides sponsorship data inside serialized JSON, and requires network interception to catch dynamically loaded ads. See the full breakdown:
+## Architecture
 
+- **[Classification System](Classification-System)** — How AD / ALGORITHMIC / SOCIAL / ORGANIC types work, severity levels, session tracking, manipulation rate formula
 - **[Platform Comparison](Platform-Comparison)** — Detection difficulty across all 7 platforms, from trivial (Reddit) to aggressive obfuscation (Facebook)
 
-## Scaling and Contributing
+## Contributing
 
 Platforms constantly change their DOM to break detection. With **[Claude Code](https://claude.ai/code)** and **[Chrome MCP](https://developer.chrome.com/docs/devtools/mcp)**, a contributor can clone this repo, point Claude at a live page, and have a working platform script in about 30 minutes. Claude already knows the full codebase — no prompt engineering needed.
 
 - **[Scaling and Contributing](Scaling-and-Contributing)** — How we handle DOM changes, add new platforms with AI-assisted tooling, and how you can help
-
-## Reference
-
-- [Classification System](Classification-System) — How items are classified and scored
-- [GitHub Repository](https://github.com/agentkites/attentionguard-extension)
-- [Contributing Guide](https://github.com/agentkites/attentionguard-extension/blob/main/CONTRIBUTING.md)
+- **[Contributing Guide](https://github.com/agentkites/attentionguard-extension/blob/main/CONTRIBUTING.md)** — PR checklist, code template, step-by-step
+- **[GitHub Repository](https://github.com/agentkites/attentionguard-extension)**
