@@ -2,6 +2,8 @@
 
 AttentionGuard classifies every item in your social media feed as **ad**, **algorithmic**, **social**, or **organic** using client-side DOM analysis. No data leaves your browser.
 
+![AttentionGuard Overview](images/attentionguard-overview.svg)
+
 This wiki documents exactly how detection works on each platform — every selector, text pattern, and heuristic.
 
 ## How Detection Works
