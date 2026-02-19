@@ -41,81 +41,42 @@ Platform script → Try known selectors → If broken, ask Claude to re-identify
 
 The idea is not to replace rule-based detection (it's fast and private), but to use AI as a **repair tool** when rules break.
 
-### Claude as a Selector Recovery Tool
+### Claude Code + This Repo
 
-When a platform changes their DOM, contributors can use Claude to accelerate recovery:
+When a contributor clones this repo and opens it with [Claude Code](https://claude.ai/code), Claude already has full context — the `CLAUDE.md`, every platform script, the core framework, and this wiki. There's no need for elaborate prompts.
 
-**Step 1:** Capture the new DOM structure. Open DevTools, find where feed items now live.
-
-**Step 2:** Use this prompt template with Claude:
+A contributor can just say:
 
 ```
-I'm maintaining AttentionGuard, a browser extension that classifies social media
-feed items as ads, algorithmic, social, or organic.
-
-[Platform] changed their DOM. The old selector was:
-  [old selector]
-
-Here's a sample of the current DOM structure for a feed item:
-  [paste HTML snippet]
-
-And here's what a sponsored/promoted item looks like:
-  [paste HTML snippet of an ad]
-
-Help me find:
-1. A new stable CSS selector for feed items (prefer data attributes over classes)
-2. How to distinguish sponsored from organic items
-3. Any data attributes or aria labels that might be more stable than class names
-
-Prioritize selectors that are likely to survive future DOM changes.
+LinkedIn detection is broken. The old selector was [data-view-name="feed-full-update"].
+Here's what the DOM looks like now: [paste snippet]
+Fix it.
 ```
 
-**Step 3:** Verify Claude's suggestions against the live site, update the platform script, submit a PR.
-
-### Why Claude Specifically
-
-- **Large context window** — can analyze full DOM trees without truncation
-- **Understands CSS selectors, regex, and DOM structure** natively
-- **Can compare before/after** — feed it the old working DOM and the new broken DOM
-- **Explains reasoning** — tells you *why* a selector is likely stable (e.g., "this data attribute is used for analytics tracking and unlikely to change")
+Claude already knows the codebase structure, the `AG.*` core API, how other platforms handle similar problems, and what patterns are stable vs fragile. It reads the existing `linkedin.js`, understands the pattern, and writes the fix.
 
 ## Chrome MCP: AI Directly in the Browser
 
-Google's recent [Chrome MCP (Model Context Protocol)](https://developer.chrome.com/docs/devtools/mcp) launch is a game-changer for AttentionGuard development. MCP lets AI models interact directly with Chrome DevTools — inspecting the DOM, executing JavaScript, and reading console output.
+Google's [Chrome MCP (Model Context Protocol)](https://developer.chrome.com/docs/devtools/mcp) lets AI models interact directly with Chrome DevTools — inspecting the DOM, executing JavaScript, and reading console output in real-time.
 
 ### What This Means for Contributors
 
-Instead of manually copying DOM snippets into a chat, you can point Claude directly at the live page:
-
-```
-Connect to the Chrome tab open on twitter.com.
-Query all elements matching article[data-testid="tweet"].
-For each tweet, extract the innerText of the first 3 lines.
-Show me which tweets have "Ad" on line 2 — is that still how Twitter marks ads?
-```
-
-Claude can then:
-- **Inspect the live DOM** to verify if existing selectors still work
-- **Query elements** to find new patterns after a platform update
-- **Execute JS** to test detection logic in real-time before you write it
-- **Read console logs** to debug why a platform script isn't matching
-
-### MCP Workflow for Selector Recovery
+Instead of manually copying DOM snippets, Claude can look at the live page itself:
 
 1. Open Chrome with `--remote-debugging-port=9222`
-2. Navigate to the platform that's broken
-3. Connect Claude via MCP
-4. Ask it to find what changed and suggest new selectors
-5. Test the suggestions live in the same session
-6. Update the platform script with verified selectors
+2. Navigate to the platform
+3. Claude queries the DOM directly — checks if selectors still work, finds what changed, tests new ones
+4. Updates the platform script with verified selectors
+
+**Fixing a broken selector:** Claude can `querySelectorAll` the old selector, see it returns nothing, explore the DOM for the new structure, and suggest the replacement — all in one session.
+
+**Adding a new platform:** Claude can browse the feed, compare ad posts vs organic posts, identify the markers, and write the full platform script. Then test it live in the same session.
 
 This cuts the "selector broke → fixed PR" cycle from hours to minutes.
 
 ## Scaling to New Platforms
 
 ### Candidate Platforms
-
-These platforms have significant manipulation patterns and large user bases:
 
 | Platform | Key Patterns to Detect | Difficulty Estimate |
 |---|---|---|
@@ -129,32 +90,41 @@ These platforms have significant manipulation patterns and large user bases:
 
 ### How to Add a New Platform
 
-Adding a platform requires 3 files and takes 1-3 hours depending on complexity.
+Adding a platform takes about **30 minutes** with Claude Code and Chrome MCP. Without AI tools, expect 1-2 hours.
 
-#### What You'll Create
+You'll touch 3 files:
 
 ```
-content-scripts/platforms/{platform}.js    ← Detection logic (the main work)
-manifest.json                              ← Add URL match + content script entry
-background/service-worker.js               ← Add platform metadata
+content-scripts/platforms/{platform}.js    ← Detection logic
+manifest.json                              ← URL match + content script entry
+background/service-worker.js               ← Platform metadata
 ```
 
-#### Step-by-Step
+#### The Fast Way (Claude Code + Chrome MCP)
 
-**1. Research the DOM (30-60 min)**
+1. Clone the repo, open it with Claude Code
+2. Open Chrome with remote debugging, navigate to the target platform
+3. Tell Claude: *"Add AttentionGuard support for [platform]. The Chrome MCP is connected. Look at the page, figure out the selectors, and write the platform script."*
+4. Claude inspects the live DOM, references existing platform scripts for patterns, writes the script, registers it in the manifest, and tests it
+5. Review the output, submit a PR
 
-Open the platform, browse it with DevTools open. Answer these questions:
-- What element wraps each feed item? (Look for `article`, `[role="feed"] > div`, custom elements)
-- How are ads marked? (Text label? CSS class? Data attribute? Hidden JSON?)
-- How are recommendations marked? ("Suggested", "For You", algorithm labels?)
-- Is it an SPA? (Does the URL change without full page reload?)
-- What container should the MutationObserver watch?
+Claude already knows every pattern from the 7 existing platforms. It knows Reddit uses data attributes, Twitter uses line scanning, Facebook needs JSON parsing. It'll pick the right approach for the new platform.
 
-Use Chrome MCP with Claude to speed this up significantly.
+#### The Manual Way
 
-**2. Write the Platform Script**
+**1. Research the DOM (~15 min)**
 
-Use the template from our [Contributing Guide](https://github.com/agentkites/attentionguard-extension/blob/main/CONTRIBUTING.md). The core structure:
+Open the platform with DevTools. Find:
+- What element wraps each feed item
+- How ads are marked (text, attribute, class, hidden JSON)
+- How recommendations are marked
+- Whether it's an SPA (URL changes without reload)
+
+Reference existing scripts for what to look for — `reddit.js` is the simplest example, `facebook.js` is the most complex.
+
+**2. Write the Platform Script (~10 min)**
+
+Follow the template from [CONTRIBUTING.md](https://github.com/agentkites/attentionguard-extension/blob/main/CONTRIBUTING.md). The core structure:
 
 ```javascript
 (function() {
@@ -163,30 +133,24 @@ Use the template from our [Contributing Guide](https://github.com/agentkites/att
   const PLATFORM = 'platformid';
   const COLOR = '#HEXCOLOR';
 
-  // 1. Define patterns (the research from step 1)
   const PATTERNS = [
     { pattern: /Sponsored/i, category: 'ADVERTISING', type: 'ad', severity: 'critical' },
     { pattern: /Suggested for you/i, category: 'SUGGESTED', type: 'algorithmic', severity: 'high' }
   ];
 
-  // 2. Set up session tracking
   const session = AG.createSession();
-  const state = AG.createState();
 
-  // 3. Scan function — find items, analyze each, report
   function scan() {
     const items = document.querySelectorAll('your-feed-item-selector');
     items.forEach(el => {
       const id = AG.generateId(PLATFORM, el.innerText);
       const labels = AG.matchPatterns(el.innerText, PATTERNS);
-      // Add custom checks (selector-based, attribute-based, etc.)
       const classification = AG.classify(labels, false);
       AG.addToSession(session, id, classification, labels);
     });
     AG.reportStats(PLATFORM, session);
   }
 
-  // 4. Watch for new content
   AG.createWatcher({
     container: document.querySelector('main') || document.body,
     selector: 'your-feed-item-selector',
@@ -198,75 +162,9 @@ Use the template from our [Contributing Guide](https://github.com/agentkites/att
 })();
 ```
 
-**3. Register in manifest.json**
+**3. Register and Test (~5 min)**
 
-```json
-{
-  "matches": ["*://*.platform.com/*"],
-  "js": [
-    "content-scripts/core/attentionguard-core.js",
-    "content-scripts/platforms/platform.js"
-  ],
-  "run_at": "document_idle"
-}
-```
-
-Also add to `host_permissions` and the `PLATFORMS` object in `background/service-worker.js`.
-
-**4. Test**
-
-- Load the extension in Chrome Developer mode
-- Visit the platform, open DevTools Console
-- Look for `[Platform AttentionGuard]` logs
-- Scroll to trigger MutationObserver and verify new items are caught
-- Click the extension icon to verify stats in the popup
-
-**5. Document**
-
-Add a wiki page following the same format as existing platform pages (selectors, patterns, known limitations).
-
-### Prompt Guide for AI-Assisted Platform Research
-
-When using Claude (via MCP or directly) to research a new platform, use these prompts:
-
-**Finding feed items:**
-```
-Look at the DOM of [platform]. I need to find the repeating element that
-wraps each feed item/post/card. Prefer elements with:
-- Semantic tags (article, section)
-- Data attributes (data-*, aria-*)
-- Custom elements
-Avoid class names — they may be minified or randomized.
-```
-
-**Identifying ad markers:**
-```
-I'm looking at [platform]'s feed. Compare a regular post and a sponsored post.
-What differs between them? Check:
-- Text content (does "Sponsored" or "Promoted" appear?)
-- Data attributes or aria labels
-- Parent/ancestor element differences
-- Hidden metadata in script tags or JSON
-```
-
-**Testing selector stability:**
-```
-For the selector [your selector], evaluate how stable it's likely to be:
-- Is it a semantic attribute (stable) or a generated class name (fragile)?
-- Is it used for accessibility (likely mandated, stable)?
-- Does it appear in multiple contexts or is it specific to ads?
-```
-
-**Generating the full detection script:**
-```
-Based on these findings:
-- Feed item selector: [selector]
-- Ad indicator: [how ads are marked]
-- Algorithmic indicator: [how suggestions are marked]
-
-Write an AttentionGuard platform script following the existing pattern.
-Use the AG core API (AG.createSession, AG.matchPatterns, AG.classify, etc.).
-```
+Add the content script entry to `manifest.json`, add platform metadata to `background/service-worker.js`, load the extension, and verify logs appear in the console.
 
 ## Contributing for the Cause
 
@@ -276,27 +174,27 @@ AttentionGuard exists because social media platforms are designed to maximize en
 
 ### Ways to Contribute
 
-| Contribution | Impact | Difficulty |
-|---|---|---|
-| **Add a new platform** | High — more users protected | Medium |
-| **Fix a broken selector** | Critical — keeps existing detection alive | Easy-Medium |
-| **Add non-English patterns** | High — extends to global users | Easy |
-| **Improve dark pattern detection** | Medium — catches more manipulation | Medium |
-| **Report a broken detection** | Helpful — flags issues early | Easy (just open an issue) |
+| Contribution | Impact | Difficulty | Time |
+|---|---|---|---|
+| **Add a new platform** | High — more users protected | Medium | ~30 min with Claude Code |
+| **Fix a broken selector** | Critical — keeps existing detection alive | Easy | ~10 min |
+| **Add non-English patterns** | High — extends to global users | Easy | ~15 min |
+| **Improve dark pattern detection** | Medium — catches more manipulation | Medium | ~30 min |
+| **Report a broken detection** | Helpful — flags issues early | Easy | 2 min (open an issue) |
 
 ### Getting Started
 
 1. Pick a platform from the [candidate list](#candidate-platforms) or an open [platform request issue](https://github.com/agentkites/attentionguard-extension/labels/platform-request)
-2. Fork the repo and load the extension locally
-3. Research the DOM (use Chrome MCP + Claude to go fast)
-4. Write the platform script using the template above
-5. Test, document, and submit a PR
+2. Fork the repo, clone it, open it with Claude Code
+3. Set up Chrome MCP for live DOM inspection ([Chrome MCP docs](https://developer.chrome.com/docs/devtools/mcp))
+4. Tell Claude what platform you're adding — it already knows the codebase
+5. Review, test, submit a PR
 
 ### Resources
 
 - [Contributing Guide](https://github.com/agentkites/attentionguard-extension/blob/main/CONTRIBUTING.md) — Full PR checklist and code template
 - [Classification System](Classification-System) — How AD / ALGORITHMIC / SOCIAL / ORGANIC types work
-- [Platform Comparison](Platform-Comparison) — See how existing platforms compare in difficulty
+- [Platform Comparison](Platform-Comparison) — Detection difficulty across all 7 platforms
 - [Chrome MCP Docs](https://developer.chrome.com/docs/devtools/mcp) — Set up AI-assisted browser debugging
 
 Questions? Open an issue or email [hq@agentkite.com](mailto:hq@agentkite.com).
