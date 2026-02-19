@@ -34,7 +34,7 @@ Not all platforms are equally transparent. Reddit labels its own ads and recomme
 
 ## Scaling and Contributing
 
-Platforms constantly change their DOM to break detection. With **Claude Code** and **Chrome MCP**, a contributor can clone this repo, point Claude at a live page, and have a working platform script in about 30 minutes. Claude already knows the full codebase — no prompt engineering needed.
+Platforms constantly change their DOM to break detection. With **[Claude Code](https://claude.ai/code)** and **[Chrome MCP](https://developer.chrome.com/docs/devtools/mcp)**, a contributor can clone this repo, point Claude at a live page, and have a working platform script in about 30 minutes. Claude already knows the full codebase — no prompt engineering needed.
 
 - **[Scaling and Contributing](Scaling-and-Contributing)** — How we handle DOM changes, add new platforms with AI-assisted tooling, and how you can help
 
