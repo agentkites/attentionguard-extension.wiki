@@ -137,6 +137,7 @@ Follow the template from [CONTRIBUTING.md](https://github.com/agentkites/attenti
   ];
 
   const session = AG.createSession();
+  const state = AG.createState();
 
   function scan() {
     const items = document.querySelectorAll('your-feed-item-selector');
@@ -146,16 +147,22 @@ Follow the template from [CONTRIBUTING.md](https://github.com/agentkites/attenti
       const classification = AG.classify(labels, false);
       AG.addToSession(session, id, classification, labels);
     });
+    state.scanCount++;
     AG.reportStats(PLATFORM, session);
   }
 
-  AG.createWatcher({
+  const watcher = AG.createWatcher({
     container: document.querySelector('main') || document.body,
     selector: 'your-feed-item-selector',
     onNewContent: scan,
     debounceMs: 800
-  }).start();
+  });
+  watcher.start();
+  state.observer = watcher;
+  state.isWatching = true;
 
+  AG.notifyActive(PLATFORM);
+  AG.registerPlatform(PLATFORM, session, scan);
   scan();
 })();
 ```

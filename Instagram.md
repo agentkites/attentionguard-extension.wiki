@@ -41,7 +41,7 @@ Query all `span` and `div` children. Check each leaf element (no children) for e
 
 **Follow button detection:**
 
-If the post contains a button or `[role="button"]` with exact text `'Follow'`, the user doesn't follow this account — it was algorithmically inserted.
+If the post contains a button or `[role="button"]` matching `/^Follow$/i` (case-insensitive), the user doesn't follow this account — it was algorithmically inserted.
 
 | Category | Label | Severity |
 |---|---|---|

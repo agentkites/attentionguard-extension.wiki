@@ -18,7 +18,7 @@ Each platform takes a different approach to surfacing (or hiding) ads, recommend
 
 ### Reddit
 
-The most transparent platform. Reddit uses semantic custom elements (`shreddit-post`) with explicit attributes like `recommendation-source="top_posts"` and `is-promoted`. Reddit literally labels its own manipulation in the DOM — detection is just reading attributes.
+The most transparent platform. Reddit uses semantic custom elements (`shreddit-post`) with an explicit `recommendation-source` attribute that reveals exactly why a post is in your feed. Ads use a separate `shreddit-ad-post` element type. Reddit literally labels its own manipulation in the DOM — detection is just reading attributes and element types.
 
 ### Amazon
 
@@ -32,7 +32,7 @@ Text-based patterns in predictable locations. "Promoted", "Suggested for you", "
 
 ### Twitter/X
 
-Ads don't have a reliable CSS class or attribute. The word "Ad" appears as a standalone text node buried among other metadata. Detection requires scanning line-by-line through `innerText` and checking if line 2 or 3 is exactly `"Ad"`. Promoted tweets also use `[data-testid="socialContext"]` but it's not always present. Not obfuscated, but not labeled either — you have to know where to look.
+Ads don't have a reliable CSS class or attribute. The word "Ad" appears as a standalone text node buried among other metadata. Detection requires scanning line-by-line through `innerText` and checking the first five lines for an exact `"Ad"` or `"Promoted"` match. Promoted tweets also use `[data-testid="socialContext"]` but it's not always present. Not obfuscated, but not labeled either — you have to know where to look.
 
 ### Instagram
 

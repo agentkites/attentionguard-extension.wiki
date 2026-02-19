@@ -56,14 +56,17 @@ Each platform maintains a session with these counters:
 | `social` | Items classified as social |
 | `organic` | Items classified as organic |
 | `categories` | Per-category counts (e.g., `ADVERTISING: 5`, `SUGGESTED: 12`) |
+| `severities` | Per-severity counts (`critical`, `high`, `medium`, `low`) |
 
 ## Item Deduplication
 
-Each item gets a unique ID (from DOM attributes or a hash of its text). Items are only counted once per session — rescanning the same content doesn't inflate numbers.
+Each item gets a unique ID (from DOM attributes or a hash of the first 200 characters of its text). Items are only counted once per session — rescanning the same content doesn't inflate numbers.
 
 ## MutationObserver
 
 The framework watches for new DOM content using `MutationObserver`:
 - Observes the feed container (or `document.body` as fallback)
 - Triggers re-scan when new elements matching the platform's selector are added
-- Debounced to prevent excessive scanning (typically 800ms–1000ms)
+- Debounced to prevent excessive scanning (800ms–1000ms for the 5 platforms using `AG.createWatcher`)
+
+Note: Facebook and Amazon use custom MutationObservers with their own debounce logic rather than `AG.createWatcher`.

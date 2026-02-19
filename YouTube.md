@@ -86,6 +86,7 @@ This is the core of YouTube detection. The extension builds your subscription li
    - `ytd-guide-section-renderer a[href*="/@"]`
    - `ytd-mini-guide-entry-renderer a[href*="/@"]`
    - `ytd-guide-entry-renderer a[href*="/@"]`
+   - `#items ytd-guide-entry-renderer a[href*="/@"]`
    - `ytd-guide-collapsible-section-entry-renderer a[href*="/@"]`
 5. **Inline script data** — Parse `ytInitialGuideData` for `canonicalBaseUrl` fields
 6. **Subscriptions page** — Scrape all `a[href*="/@"]` on `/feed/subscriptions`

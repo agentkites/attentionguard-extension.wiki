@@ -75,7 +75,7 @@ Regex patterns scanned against all concatenated script content:
 | `INFINITE_SCROLL` | `has_next_page`, `hasNextPage` | `medium` |
 | `VARIABLE_REWARDS` | `new_feed_items`, `has_new`, `unseen_count`, `badge_count`, `unread_count` | `high` |
 
-Each dark pattern produces a count of matches and is classified as `algorithmic`.
+Each dark pattern produces a count of matches. Labels use `type: 'manipulation'` internally and are added to the session as `algorithmic` classification directly (bypassing `AG.classify()`).
 
 ## Network Interception
 

@@ -4,7 +4,7 @@
 
 ## Feed Item Selectors
 
-Tried in priority order:
+All three selectors are queried and results are deduplicated by item ID:
 
 | Selector | Status |
 |---|---|

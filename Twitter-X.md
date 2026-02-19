@@ -26,10 +26,11 @@ Query all `span` elements inside the tweet. Check each leaf span (no children) f
 - `textContent.trim() === 'Ad'`
 - `textContent.trim() === 'Promoted'`
 
-| Pattern | Category | Severity |
-|---|---|---|
-| `/^Ad$/m` | `ADVERTISING` | `critical` |
-| `/^Promoted$/m` | `ADVERTISING` | `critical` |
+Ad detection is handled by a dedicated `isAdTweet()` function (not `AG.matchPatterns`).
+
+| Category | Severity |
+|---|---|
+| `ADVERTISING` | `critical` |
 
 ## Algorithmic Detection
 
