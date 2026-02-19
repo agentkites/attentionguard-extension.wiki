@@ -41,19 +41,17 @@ Platform script → Try known selectors → If broken, ask Claude to re-identify
 
 The idea is not to replace rule-based detection (it's fast and private), but to use AI as a **repair tool** when rules break.
 
-### Claude Code + This Repo
+### Claude Code + Chrome MCP + This Repo
 
-When a contributor clones this repo and opens it with [Claude Code](https://claude.ai/code), Claude already has full context — the `CLAUDE.md`, every platform script, the core framework, and this wiki. There's no need for elaborate prompts.
+When a contributor clones this repo and opens it with [Claude Code](https://claude.ai/code) with Chrome MCP connected, Claude has everything — the full codebase context, every platform script, and live access to the browser DOM.
 
 A contributor can just say:
 
 ```
-LinkedIn detection is broken. The old selector was [data-view-name="feed-full-update"].
-Here's what the DOM looks like now: [paste snippet]
-Fix it.
+LinkedIn detection is broken. Fix it.
 ```
 
-Claude already knows the codebase structure, the `AG.*` core API, how other platforms handle similar problems, and what patterns are stable vs fragile. It reads the existing `linkedin.js`, understands the pattern, and writes the fix.
+That's it. Claude reads the existing `linkedin.js`, sees the old selector, queries the live DOM via Chrome MCP to find what changed, writes the fix, and tests it — all in one go. No copying selectors, no pasting DOM snippets, no explaining the codebase.
 
 ## Chrome MCP: AI Directly in the Browser
 
