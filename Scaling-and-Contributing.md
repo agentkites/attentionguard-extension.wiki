@@ -55,7 +55,7 @@ That's it. Claude reads the existing `linkedin.js`, sees the old selector, queri
 
 ## Chrome MCP: AI Directly in the Browser
 
-Google's [Chrome MCP (Model Context Protocol)](https://developer.chrome.com/docs/devtools/mcp) lets AI models interact directly with Chrome DevTools — inspecting the DOM, executing JavaScript, and reading console output in real-time.
+Google's [Chrome MCP (Model Context Protocol)](https://developer.chrome.com/blog/chrome-devtools-mcp) lets AI models interact directly with Chrome DevTools — inspecting the DOM, executing JavaScript, and reading console output in real-time.
 
 ### What This Means for Contributors
 
@@ -211,7 +211,7 @@ If you fix a broken selector or change detection logic, include the updated wiki
 
 1. Pick a platform from the [candidate list](#candidate-platforms) or an open [platform request issue](https://github.com/agentkites/attentionguard-extension/labels/platform-request)
 2. Fork the repo, clone it, open it with Claude Code
-3. Set up Chrome MCP for live DOM inspection ([Chrome MCP docs](https://developer.chrome.com/docs/devtools/mcp))
+3. Set up Chrome MCP for live DOM inspection ([Chrome MCP docs](https://developer.chrome.com/blog/chrome-devtools-mcp))
 4. Tell Claude what platform you're adding — it already knows the codebase
 5. Review, test, submit a PR
 
@@ -220,6 +220,6 @@ If you fix a broken selector or change detection logic, include the updated wiki
 - [Contributing Guide](https://github.com/agentkites/attentionguard-extension/blob/main/CONTRIBUTING.md) — Full PR checklist and code template
 - [Classification System](Classification-System) — How AD / ALGORITHMIC / SOCIAL / ORGANIC types work
 - [Platform Comparison](Platform-Comparison) — Detection difficulty across all 7 platforms
-- [Chrome MCP Docs](https://developer.chrome.com/docs/devtools/mcp) — Set up AI-assisted browser debugging
+- [Chrome MCP Docs](https://developer.chrome.com/blog/chrome-devtools-mcp) — Set up AI-assisted browser debugging
 
 Questions? Open an issue or email [hq@agentkite.com](mailto:hq@agentkite.com).
