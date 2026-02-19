@@ -1,1 +1,33 @@
-Welcome to the attentionguard-extension wiki!
+# AttentionGuard — Detection Documentation
+
+AttentionGuard classifies every item in your social media feed as **ad**, **algorithmic**, **social**, or **organic** using client-side DOM analysis. No data leaves your browser.
+
+This wiki documents exactly how detection works on each platform — every selector, text pattern, and heuristic.
+
+## How Detection Works
+
+1. Content scripts run on supported sites and scan the DOM for feed items
+2. Each item is analyzed against platform-specific patterns (text, selectors, attributes)
+3. Matches produce **labels** with a category, type, and severity
+4. Labels are fed into the classification engine to produce a final type: ad, algorithmic, social, or organic
+5. Stats are reported to the sidebar panel in real-time
+
+All detection is based on **visible DOM labels, attributes, and page structure** — not internal platform APIs or algorithms.
+
+## Platform Pages
+
+| Platform | Detection Approach |
+|---|---|
+| [Reddit](Reddit) | `shreddit-post` elements, `recommendation-source` attribute, credit bar text |
+| [Twitter / X](Twitter-X) | `article[data-testid="tweet"]`, innerText line scanning, social context |
+| [Facebook](Facebook) | Embedded JSON parsing (`th_dat_spo`), network interception (fetch/XHR) |
+| [Instagram](Instagram) | `article` elements, "Sponsored" text, Follow button detection |
+| [LinkedIn](LinkedIn) | `[data-view-name="feed-full-update"]`, text pattern matching |
+| [YouTube](YouTube) | Subscription list matching, channel handle comparison |
+| [Amazon](Amazon) | `[data-component-type="s-search-result"]`, urgency/pricing dark patterns |
+
+## Reference
+
+- [Classification System](Classification-System) — How items are classified and scored
+- [GitHub Repository](https://github.com/agentkites/attentionguard-extension)
+- [Contributing Guide](https://github.com/agentkites/attentionguard-extension/blob/main/CONTRIBUTING.md)
