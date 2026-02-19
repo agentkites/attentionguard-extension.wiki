@@ -197,15 +197,15 @@ git clone https://github.com/agentkites/attentionguard-extension.wiki.git
 cd attentionguard-extension.wiki
 ```
 
+GitHub Wikis don't support pull requests, so include your wiki updates as markdown files in the same PR as your code changes. When adding a platform or fixing detection, add a `wiki/` folder in your PR with the new or updated markdown files. We'll copy them to the wiki after merging.
+
 **Adding a new platform page:**
 1. Copy an existing platform page (e.g., `Reddit.md`) as a template
 2. Follow the same structure: Feed Item Selectors, Ad Detection, Algorithmic Detection, Social Detection, Organic Detection, Known Limitations
-3. Add the platform to `_Sidebar.md` under the Platforms section
-4. Add a row to the platform table on `Home.md`
-5. Commit and push
+3. Include the new page and updated `Home.md` / `_Sidebar.md` in your PR under `wiki/`
 
 **Fixing existing docs:**
-If you fix a broken selector or change detection logic, update the corresponding wiki page to match. Every selector, pattern, and severity in the wiki should match the source code exactly.
+If you fix a broken selector or change detection logic, include the updated wiki page in your PR so the docs stay in sync with the code.
 
 ### Getting Started
 
