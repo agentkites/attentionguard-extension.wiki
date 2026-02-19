@@ -186,6 +186,26 @@ AttentionGuard exists because social media platforms are designed to maximize en
 | **Add non-English patterns** | High — extends to global users | Easy | ~15 min |
 | **Improve dark pattern detection** | Medium — catches more manipulation | Medium | ~30 min |
 | **Report a broken detection** | Helpful — flags issues early | Easy | 2 min (open an issue) |
+| **Update wiki docs** | Helpful — keeps documentation accurate | Easy | ~10 min |
+
+### Updating the Wiki
+
+When you add a new platform or fix detection logic, the wiki should be updated too. The wiki is a separate git repo:
+
+```bash
+git clone https://github.com/agentkites/attentionguard-extension.wiki.git
+cd attentionguard-extension.wiki
+```
+
+**Adding a new platform page:**
+1. Copy an existing platform page (e.g., `Reddit.md`) as a template
+2. Follow the same structure: Feed Item Selectors, Ad Detection, Algorithmic Detection, Social Detection, Organic Detection, Known Limitations
+3. Add the platform to `_Sidebar.md` under the Platforms section
+4. Add a row to the platform table on `Home.md`
+5. Commit and push
+
+**Fixing existing docs:**
+If you fix a broken selector or change detection logic, update the corresponding wiki page to match. Every selector, pattern, and severity in the wiki should match the source code exactly.
 
 ### Getting Started
 
