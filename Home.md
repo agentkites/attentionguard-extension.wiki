@@ -2,7 +2,12 @@
 
 AttentionGuard classifies every item in your social media feed as **ad**, **algorithmic**, **social**, or **organic** using client-side DOM analysis. No data leaves your browser.
 
-![AttentionGuard Overview](images/attentionguard-overview.png)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/agentkites/attentionguard-extension/main/assets/screenshots/linkedin.png" width="250" alt="LinkedIn - 23% intentional" />
+  <img src="https://raw.githubusercontent.com/agentkites/attentionguard-extension/main/assets/screenshots/reddit.png" width="250" alt="Reddit - 59% intentional" />
+  <img src="https://raw.githubusercontent.com/agentkites/attentionguard-extension/main/assets/screenshots/youtube.png" width="250" alt="YouTube - 0% intentional" />
+</p>
+<p align="center"><em>Real feed data from LinkedIn, Reddit, and YouTube. How much of your feed did you actually choose?</em></p>
 
 This wiki documents exactly how detection works on each platform — every selector, text pattern, and heuristic.
 
